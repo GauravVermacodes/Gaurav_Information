@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Personal Card</title>
+    <!-- Google Fonts + Font Awesome 6 -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(145deg, #eef2ff 0%, #d9e2fc 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            position: relative;
+        }
+
+        /* animated background blobs */
+        .blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(70px);
+            opacity: 0.5;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .blob-1 {
+            width: 40vw;
+            height: 40vw;
+            background: radial-gradient(circle, #818cf8, #a78bfa);
+            top: -15vh;
+            left: -10vw;
+        }
+        .blob-2 {
+            width: 45vw;
+            height: 45vw;
+            background: radial-gradient(circle, #f472b6, #fb7185);
+            bottom: -20vh;
+            right: -15vw;
+        }
+
+        /* main card - minimal but stylish */
+        .personal-card {
+            position: relative;
+            z-index: 10;
+            max-width: 880px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(14px);
+            border-radius: 2.5rem;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.3), 0 2px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s;
+        }
+
+        .personal-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 30px 50px -18px rgba(0, 0, 0, 0.35);
+        }
+
+        /* two column layout: image left + info right */
+        .card-container {
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        /* left side: profile image + decorative */
+        .image-section {
+            flex: 1;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.08), rgba(168, 85, 247, 0.04));
+            padding: 2rem 1.8rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            border-right: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .profile-pic-wrapper {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 0.5rem 0 0.8rem;
+        }
+
+        .profile-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 38% 62% 45% 55% / 58% 42% 58% 42%;
+            box-shadow: 0 20px 30px -12px rgba(0, 0, 0, 0.25);
+            border: 3px solid white;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+
+        .profile-pic-wrapper:hover .profile-img {
+            border-radius: 50% 50% 45% 55% / 62% 38% 62% 38%;
+            transform: scale(1.02);
+        }
+
+        /* floating ring effect */
+        .profile-pic-wrapper::before {
+            content: "";
+            position: absolute;
+            inset: -8px;
+            background: linear-gradient(125deg, #6366f1, #ec4899, #3b82f6);
+            border-radius: 42% 58% 47% 53% / 51% 43% 57% 49%;
+            z-index: -1;
+            opacity: 0.65;
+            transition: 0.25s;
+        }
+
+        .profile-pic-wrapper:hover::before {
+            inset: -12px;
+            opacity: 1;
+            filter: blur(3px);
+        }
+
+        /* right side: info */
+        .info-section {
+            flex: 1.6;
+            padding: 2rem 2rem 2rem 1.8rem;
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .name {
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #1e1b4b, #4c1d95, #db2777);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .divider {
+            width: 50px;
+            height: 3px;
+            background: linear-gradient(90deg, #8b5cf6, #c084fc);
+            border-radius: 4px;
+            margin: 0.75rem 0 1.2rem 0;
+        }
+
+        /* info rows */
+        .info-row {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.2rem;
+            flex-wrap: wrap;
+            background: rgba(255, 255, 255, 0.7);
+            padding: 0.7rem 1rem;
+            border-radius: 60px;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            transition: all 0.2s;
+        }
+
+        .info-row i {
+            width: 32px;
+            font-size: 1.3rem;
+            color: #6d28d9;
+            text-align: center;
+        }
+
+        .info-content {
+            flex: 1;
+            font-weight: 500;
+            color: #0f172a;
+            word-break: break-word;
+        }
+
+        .info-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #4b5563;
+            letter-spacing: 0.4px;
+            margin-right: 0.5rem;
+        }
+
+        .info-value {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #1e293b;
+        }
+
+        /* link buttons style (github, linkedin) */
+        .links-row {
+            display: flex;
+            gap: 1rem;
+            margin-top: 0.8rem;
+            flex-wrap: wrap;
+        }
+
+        .social-btn {
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.7rem;
+            background: white;
+            padding: 0.75rem 1rem;
+            border-radius: 60px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+            color: #1e293b;
+        }
+
+        .social-btn i {
+            font-size: 1.25rem;
+        }
+
+        .social-btn.github:hover {
+            background: #0f172a;
+            color: white;
+            border-color: #0f172a;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 18px -8px rgba(15, 23, 42, 0.4);
+        }
+
+        .social-btn.linkedin:hover {
+            background: #0077b5;
+            color: white;
+            border-color: #0077b5;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 18px -8px rgba(0, 119, 181, 0.4);
+        }
+
+        /* simple footer */
+        .footer-note {
+            margin-top: 1.5rem;
+            font-size: 0.7rem;
+            text-align: center;
+            color: #64748b;
+            border-top: 1px dashed rgba(100, 116, 139, 0.2);
+            padding-top: 1rem;
+        }
+
+        /* mobile responsiveness */
+        @media (max-width: 700px) {
+            .card-container {
+                flex-direction: column;
+            }
+            .image-section {
+                border-right: none;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.6);
+                padding: 1.8rem;
+            }
+            .profile-pic-wrapper {
+                width: 150px;
+                height: 150px;
+            }
+            .info-section {
+                padding: 1.8rem;
+            }
+            .name {
+                font-size: 1.8rem;
+            }
+        }
+
+        /* toast message for interactions */
+        .toast-msg {
+            position: fixed;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%) scale(0.9);
+            background: #1e293bdd;
+            backdrop-filter: blur(12px);
+            color: white;
+            padding: 0.6rem 1.4rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            z-index: 200;
+            opacity: 0;
+            transition: opacity 0.2s, transform 0.2s;
+            pointer-events: none;
+            font-family: 'Inter', sans-serif;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .toast-msg.show {
+            opacity: 1;
+            transform: translateX(-50%) scale(1);
+        }
+    </style>
+</head>
+<body>
+
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+
+<div class="personal-card">
+    <div class="card-container">
+        <!-- LEFT SIDE: PROFILE IMAGE -->
+        <div class="image-section">
+            <div class="profile-pic-wrapper">
+                <!-- Use your own "image.png" here. Replace the src attribute with "image.png" -->
+                <img class="profile-img" id="userImage" src="PersonalImage.jpeg" alt="Profile">
+            </div>
+            <p style="font-size: 0.7rem; margin-top: 0.8rem; opacity:0.6"><i class="fas fa-camera"></i> Gaurav Verma</p>
+        </div>
+
+        <!-- RIGHT SIDE: PERSONAL INFO (name, address, mobile, links) -->
+        <div class="info-section">
+            <div class="name">Gaurav Verma</div>
+            <div class="divider"></div>
+
+            <!-- Address row -->
+            <div class="info-row">
+                <i class="fas fa-map-marker-alt"></i>
+                <div class="info-content">
+                    <span class="info-label">Address</span>
+                    <span class="info-value" id="addressValue">Koteshwar Tiraha,Gwalior(M.P)</span>
+                </div>
+            </div>
+
+            <!-- Mobile Number row -->
+            <div class="info-row">
+                <i class="fas fa-mobile-alt"></i>
+                <div class="info-content">
+                    <span class="info-label">Mobile</span>
+                    <span class="info-value" id="mobileValue">+919981731481</span>
+                </div>
+            </div>
+
+            <!-- LinkedIn & GitHub links row (two buttons) -->
+            <div class="links-row">
+                <a href="https://www.linkedin.com/in/gaurav-verma-343b38309/" id="linkedinBtn" class="social-btn linkedin" target="_blank">
+                    <i class="fab fa-linkedin-in"></i> LinkedIn
+                </a>
+                <a href="https://github.com/GauravVermacodes" id="githubBtn" class="social-btn github" target="_blank">
+                    <i class="fab fa-github"></i> GitHub
+                </a>
+            </div>
+
+            <!-- Optional small note (just for style) -->
+            <div class="footer-note">
+                <i class="far fa-id-card"></i> personal details · always up to date
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="toastMsg" class="toast-msg">✨ Info ready</div>
+
+<script>
+    (function() {
+        // --- Configure your actual data here (edit as needed) ---
+        // You can replace the following values with your real name, address, mobile, and links.
+        const MY_DATA = {
+            name: "Gaurav Verma",              // change to your name
+            address: "Koteshwar Tiraha,Gwalior(M.P)",   // change to your address
+            mobile: "+91 9981731481",               // your mobile number
+            linkedinUrl: "https://www.linkedin.com/in/gaurav-verma-343b38309",   // your linkedin profile URL
+            githubUrl: "https://github.com/GauravVermacodes",          // your github profile URL
+            // Profile image: by default we use unsplash, but you can replace with your own "image.png"
+            // The script will automatically try to use local "image.png" if you uncomment the line below.
+        };
+
+        // Update the name and other text fields dynamically
+        const nameElement = document.querySelector('.name');
+        const addressSpan = document.getElementById('addressValue');
+        const mobileSpan = document.getElementById('mobileValue');
+        const linkedinBtn = document.getElementById('linkedinBtn');
+        const githubBtn = document.getElementById('githubBtn');
+        const profileImg = document.getElementById('userImage');
+
+        if (nameElement) nameElement.innerText = MY_DATA.name;
+        if (addressSpan) addressSpan.innerText = MY_DATA.address;
+        if (mobileSpan) mobileSpan.innerText = MY_DATA.mobile;
+        
+        // set actual links
+        if (linkedinBtn) {
+            linkedinBtn.href = MY_DATA.linkedinUrl;
+            // optional: add click tracking / toast
+            linkedinBtn.addEventListener('click', (e) => {
+                // just a stylish toast, but link will still open because href is set
+                showToast("🔗 Opening LinkedIn profile", 1600);
+            });
+        }
+        if (githubBtn) {
+            githubBtn.href = MY_DATA.githubUrl;
+            githubBtn.addEventListener('click', (e) => {
+                showToast("🐙 Opening GitHub profile", 1600);
+            });
+        }
+
+        // --- PROFILE IMAGE: use your local "image.png" if present ---
+        // If you want to use your own image called "image.png" that sits next to this html file,
+        // uncomment the line below. Otherwise the demo keeps a stylish placeholder.
+        // profileImg.src = "image.png";
+        
+        // Optional: if you uncomment and the image fails to load, fallback to demo image
+        profileImg.onerror = function() {
+            if (profileImg.src !== "PersonalImage.jpeg") {
+                profileImg.src = "PersonalImage.jpeg";
+                showToast("'PersonalImage.jpeg'", 2000);
+            }
+        };
+        
+        // additional double-click on image hint for changing image (just a helper)
+        profileImg.addEventListener('dblclick', () => {
+            showToast("'PersonalImage.jpeg'", 1800);
+        });
+
+        // --- toast notification helper (simple, stylish) ---
+        function showToast(message, duration = 1800) {
+            const toast = document.getElementById('toastMsg');
+            if (!toast) return;
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+                // reset message after hide
+                setTimeout(() => {
+                    if (!toast.classList.contains('show')) {
+                        toast.textContent = "✨ ready";
+                    }
+                }, 200);
+            }, duration);
+        }
+
+        // Optionally, you can also copy mobile number on click (extra micro interaction)
+        const mobileRow = document.querySelector('.info-row .fa-mobile-alt')?.parentElement;
+        if (mobileRow) {
+            mobileRow.style.cursor = "pointer";
+            mobileRow.addEventListener('click', () => {
+                const mobileNumber = MY_DATA.mobile;
+                if (mobileNumber) {
+                    navigator.clipboard.writeText(mobileNumber).then(() => {
+                        showToast("📱 Mobile number copied to clipboard", 1500);
+                    }).catch(() => {
+                        showToast("Tap to copy manually", 1200);
+                    });
+                }
+            });
+            mobileRow.title = "Click to copy mobile number";
+        }
+
+        // small entrance animation
+        const card = document.querySelector('.personal-card');
+        if (card) {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(18px)';
+            setTimeout(() => {
+                card.style.transition = 'opacity 0.5s ease, transform 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1)';
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, 50);
+        }
+
+        console.log("✅ Personal info card ready — replace data inside MY_DATA object and set image.png");
+    })();
+</script>
+</body>
+</html>
